@@ -4,6 +4,12 @@
     color: white !important;
 }
 .indigo-dark-theme {
+    // OST2: palette for js/content-contrast.js, which repairs course-authored
+    // text colours that are unreadable in dark mode (see the
+    // `[data-ost2-contrast]` rule below). It reads these instead of hard-coding
+    // the theme colours, and does nothing when they are absent.
+    --ost2-contrast-light: #{$text-color-d};
+    --ost2-contrast-dark: #{$body-bg-d};
     select {
         background: transparent;
         color: $text-color-d;
@@ -373,6 +379,17 @@
     .xmodule_display.xmodule_StaticTabBlock pre,
     .xmodule_display.xmodule_StaticTabBlock code {
         color: $text-color-d;
+    }
+    // OST2 dark-mode fix (reported 2026-12-15, RE3201 "VM Setup"): course HTML
+    // carries inline text colours picked for a white page (pasted text arrives
+    // with `color: #000000` / `#333333`), and an inline style beats every
+    // tag-scoped rule above, so that text was black on the dark unit.
+    // js/content-contrast.js measures each piece of course-content text against
+    // its real background and, below WCAG AA, marks the element with a readable
+    // replacement in --ost2-contrast-color. !important is the only way past an
+    // inline style; scoped to dark mode, so light mode keeps the authored colour.
+    [data-ost2-contrast] {
+        color: var(--ost2-contrast-color) !important;
     }
     // OST2: course-authored headings inside HTML/About/CourseInfo/StaticTab
     // blocks otherwise keep the platform rule

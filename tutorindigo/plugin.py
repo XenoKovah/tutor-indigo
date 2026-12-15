@@ -901,7 +901,7 @@ hooks.Filters.ENV_PATCHES.add_items(
             "openedx-common-assets-settings",
             """
 javascript_files = ['base_application', 'application', 'certificates_wv']
-dark_theme_filepath = ['indigo_OST2_teak/js/dark-theme.js']
+dark_theme_filepath = ['indigo_OST2_teak/js/dark-theme.js', 'indigo_OST2_teak/js/content-contrast.js']
 
 for filename in javascript_files:
     if filename in PIPELINE['JAVASCRIPT']:
@@ -910,7 +910,10 @@ for filename in javascript_files:
 # OST2: Studio's unit preview iframe follows the Authoring MFE theme toggle. The
 # LMS has a base_vendor group too, so match the CMS bundle by its output file.
 if PIPELINE['JAVASCRIPT'].get('base_vendor', {}).get('output_filename') == 'js/cms-base-vendor.js':
-    PIPELINE['JAVASCRIPT']['base_vendor']['source_filenames'] += ['indigo_OST2_teak/js/studio-preview-dark.js']
+    PIPELINE['JAVASCRIPT']['base_vendor']['source_filenames'] += [
+        'indigo_OST2_teak/js/studio-preview-dark.js',
+        'indigo_OST2_teak/js/content-contrast.js',
+    ]
 """,
         ),
         # for development
@@ -918,7 +921,7 @@ if PIPELINE['JAVASCRIPT'].get('base_vendor', {}).get('output_filename') == 'js/c
             "openedx-lms-development-settings",
             """
 javascript_files = ['base_application', 'application', 'certificates_wv']
-dark_theme_filepath = ['indigo_OST2_teak/js/dark-theme.js']
+dark_theme_filepath = ['indigo_OST2_teak/js/dark-theme.js', 'indigo_OST2_teak/js/content-contrast.js']
 
 for filename in javascript_files:
     if filename in PIPELINE['JAVASCRIPT']:
