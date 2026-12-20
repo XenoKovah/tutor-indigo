@@ -1,0 +1,5 @@
+{{- patch("IndigoFooter.jsx") }}
+{{- patch("ThemedLogo.jsx") }}
+{{- patch("ToggleThemeButton.jsx") }}
+{{- patch("CatalogCourseCard.jsx") }}
+{{- patch("ThemeSettings.jsx") }}

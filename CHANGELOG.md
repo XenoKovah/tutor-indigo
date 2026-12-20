@@ -19,7 +19,106 @@ instructions, because git commits are used to generate release notes:
 
 <!-- scriv-insert-here -->
 
+<a id='changelog-22.2.0'></a>
+## v22.2.0 (2026-11-02)
+
+- [Feature] Add a per-user dynamic theme: learners can pick a Light or Dark appearance preset and personalize five core Paragon colours from a new theme settings block in the Profile Information section of the Account MFE. The appearance preset is saved as soon as it is picked, while colour changes are previewed live and stored with the "Save" button; the picker shows each colour's contrast ratio against the page background and whether it meets WCAG AA and AAA, and colours below AA are saved with a warning naming them. The header light/dark toggle stays available and is kept in sync with the appearance preset, in both directions. Choices are stored per user by the new `indigo_theme` Django app, which ships with this plugin, is installed into the `openedx` image from the build context, and serves them from `/api/indigo/v1/theme/`. Legacy LMS pages and the courseware unit iframe, whose stylesheets are compiled from SASS with literal colours, are retinted at runtime by a new theme script. The feature is controlled by the new `INDIGO_ENABLE_DYNAMIC_THEME` setting (default: True), and only colours a learner has actually chosen are applied, so sites with their own brand CSS are unaffected until a learner customizes something. (by @HammadYousaf01)
+
+<a id='changelog-22.1.0'></a>
+## v22.1.0 (2026-11-02)
+
+- [Improvement] Stop installing the `@edx/brand` package into every MFE image. Indigo's compiled stylesheets are now delivered to the MFEs as URLs, through `PARAGON_THEME_URLS` and the frontend-base site theme, which is what those settings are for. The same files reach the browser, so the theme is unchanged, but MFE images no longer need to reach GitHub to build. Note that, because `PARAGON_THEME_URLS` is shared by all MFEs, Indigo's core stylesheet is now also loaded by the MFEs that Indigo did not style before (e.g. gradebook, ORA grading, communications), which used to get only the light and dark variants. (by @HammadYousaf01)
+
+- [Feature] Add a per-user dynamic theme: learners can pick a Light or Dark appearance preset and personalize five core Paragon colours from a new theme settings block in the Profile Information section of the Account MFE. The appearance preset is saved as soon as it is picked, while colour changes are previewed live and stored with the "Save" button; the picker shows each colour's contrast ratio against the page background and whether it meets WCAG AA and AAA, and colours below AA are saved with a warning naming them. The header light/dark toggle stays available and is kept in sync with the appearance preset, in both directions. Choices are stored per user by the new `indigo_theme` Django app, which ships with this plugin, is installed into the `openedx` image from the build context, and serves them from `/api/indigo/v1/theme/`. Legacy LMS pages and the courseware unit iframe, whose stylesheets are compiled from SASS with literal colours, are retinted at runtime by a new theme script. The feature is controlled by the new `INDIGO_ENABLE_DYNAMIC_THEME` setting (default: True), and only colours a learner has actually chosen are applied, so sites with their own brand CSS are unaffected until a learner customizes something. (by @HammadYousaf01)
+
+- [Bugfix] Stop replacing the whole mobile header with a logo, so the navigation and account menus (including Logout) are reachable on phones. Enlarge the LMS hamburger tap target to 44px. (by @edly-io)
+
+- [Bugfix] Load the legacy MFE theme CSS (`PARAGON_THEME_URLS`) from jsDelivr instead of raw.githubusercontent.com, which serves files as `text/plain` with `nosniff`, so that browsers refused them as stylesheets. (by @arbirali)
+
+- [Feature] Add `INDIGO_BRAND_OPENEDX_PATH` to develop a local brand-openedx checkout: in `tutor dev`, an `indigo-brand` service builds its CSS, rebuilds it on change and serves it at http://localhost:3000, and the MFEs load the theme CSS from there instead of GitHub/jsDelivr. Production is not affected. (by @arbirali)
+
+- [Improvement] Use brand-openedx `indigo-3.1.1`. It fixes the account menu in the mobile header (it no longer covers the logo and opens next to its trigger), makes the masquerade bar responsive on phones, fixes wrapping in the learning MFE, fixes the masquerade bar and white text colors of the dark theme in frontend-base apps, and adds a dark theme token for the navbar toggler. (by @arbirali)
+
+- [Feature] Add the `INDIGO_BRAND_CSS_BASE_URL` setting, to load the MFE brand CSS from your own brand-openedx fork or CDN in production, without patching the plugin. It defaults to the jsDelivr URL of the brand-openedx tag used by Indigo. (by @arbirali)
+
+- [Improvement] Let the theme colour cards wrap on narrow viewports instead of staying on a single row. (by @arbirali)
+
+<a id='changelog-22.0.0'></a>
+## v22.0.0 (2026-08-06)
+
+- 💥[Improvement] Add Python 3.13 and 3.14 support. Drop Python 3.9 (end-of-life). Update CI matrix from Python 3.9/3.12 to 3.10/3.14. (by @Syed-Ali-Abbas-568)
+
+- 💥[Feature] Upgrade to Verawood. (generated by Claude Code on behalf of @ahmed-arb)
+
+- [Feature] Updated Indigo theme integration for `frontend-base` to use runtime theme configuration through `PARAGON_THEME_URLS`, enabling consistent MFE branding without rebuilds. (by @arbirali)
+
+<a id='changelog-21.2.1'></a>
+## v21.2.1 (2026-08-04)
+
+- [Bugfix] Fix the mfe_config settings override by using the right patch. (by @arbirali)
+
+<a id='changelog-21.2.0'></a>
+## v21.2.0 (2026-07-07)
+
+- 💥[Feature] Add theme toggle to the Authoring MFE (by @arbirali)
+- [BugFix] Apply primary color to activation email button & heading. (by @Faraz32123)
+
+<a id='changelog-21.1.3'></a>
+## v21.1.3 (2026-05-14)
+
+- [Bugfix] Deduplicate `custom_logo` insert plugins in `logo_slot` at runtime to prevent multiple logos rendering when more than one insert operation is registered. (by @ahmed-arb)
+
+<a id='changelog-21.1.2'></a>
+## v21.1.2 (2026-05-12)
+
+- [Chore] Update brand version that replaces hardcoded primary color values with CSS variable. (by @Faraz32123)
+
+<a id='changelog-21.1.1'></a>
+## v21.1.1 (2026-04-23)
+
+- [Improvement] Add dark theme logo support. (by @HammadYousaf01, @arbirali)
+
+- [Enhancement] Add support to override indigo footer using plugin slot. (by @Faraz32123)
+  Related conversation: https://github.com/overhangio/tutor-indigo/pull/181#issuecomment-3834617842.
+
+- [Improvement] Refactor indigo patches and separate react components from patches folder and render them cleanly. This also improves the development of react components in jsx files instead of patches. (by @Faraz32123)
+
+- [Improvement] External footer links now support both relative and absolute URLs. (by @CodeWithEmad)
+
+- [Improvement] Changed the `$light-theme-switch-bg-color` variable from a hardcoded hex color value to use `$primary` for better consistency with the theme's primary color. (by @arbirali)
+
+[Improvement] Enhanced the authoring MFE dark theme by refining styling and improving visual consistency across components, ensuring better alignment with the overall theme design and the light theme. (by @arbirali)
+
+<a id='changelog-21.1.0'></a>
+## v21.1.0 (2026-02-10)
+
+[Chore] Remove unnecessary hatch definition for version. (by @HammadYousaf)
+
+- 💥[Feature] Use upstream provided way of switching between light & dark theme variants. (by @Faraz32123, @arbirali)
+    - Use `indigo-2.5.0` brand version which separates the dark & light theme variants instead of using 1 theme & a class based styling on body to toggle between themes. Note: we have used design tokens for both light and dark theme variants.
+    - On Upstream, theme variants are set on page load using a `selected-paragon-theme-variant` value from localStorage.
+
+<a id='changelog-21.0.1'></a>
+## v21.0.1 (2026-01-29)
+
+- [Chore] Redirect to tutor page(https://edly.io/tutor/) instead of tutor docs(https://docs.tutor.edly.io) on tutor logo click in legacy pages footer. (by @Faraz32123)
+
+- [Chore] Change indigo brand version that ships a user dropdown icon bug fix. (by @Faraz32123)
+
+<a id='changelog-21.0.0'></a>
+
+## v21.0.0 (2026-01-16)
+
+- 💥[Feature] Upgrade to ulmo. (by @HammadYousaf01)
+
+- 💥[Deprecation] Do not assign theme to preview site during initialization as the preview page has been migrated to the learning MFE. (by @Danyal-Faheem)
+
+- [Improvement] Migrate from pylint and black to ruff. (by @HammadYousaf01)
+
+- 💥[Feature] Add indigo header through pluginSlot instead of installing it through fork(edly-io/indigo-frontend-component-header). (by @Faraz32123, @HammadYousaf01)
+
 <a id='changelog-20.0.1'></a>
+
 ## v20.0.1 (2025-09-23)
 
 - [Improvement] Make latex response editor background colours WCAG compliant in dark theme. (by @Danyal-Faheem)

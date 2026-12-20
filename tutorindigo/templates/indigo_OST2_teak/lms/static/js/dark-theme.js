@@ -1,7 +1,19 @@
 $(document).ready(function() {
     'use strict';
 
-    const themeCookie = 'indigo-toggle-dark';
+    const themeCookie = 'selected-paragon-theme-variant';
+
+    // OST2 (Verawood): indigo 22 renamed the theme cookie from 'indigo-toggle-dark'
+    // to Paragon's 'selected-paragon-theme-variant', which the MFEs read too. Carry
+    // a learner's Teak-era choice over once, so the upgrade doesn't reset it.
+    (function migrateTeakThemeCookie(){
+      const oldValue = $.cookie('indigo-toggle-dark');
+      const newValue = $.cookie(themeCookie);
+      if ((oldValue === 'dark' || oldValue === 'light') && newValue !== 'dark' && newValue !== 'light') {
+        $.cookie(themeCookie, oldValue, { domain: window.location.hostname, expires: 90, path: '/' });
+        window.localStorage.setItem(themeCookie, oldValue);
+      }
+    })();
 
     // OST2: forward the current theme down to nested cross-origin iframes (e.g.
     // the r0x0r_arcade games embedded from ost2.fyi). CSS cannot cross an iframe
@@ -51,12 +63,23 @@ $(document).ready(function() {
         textWrapper.attr('aria-checked', 'false');
       }
     }
-    
+
+    function saveThemeVariant(variant){
+      {% if INDIGO_ENABLE_DYNAMIC_THEME %}
+      const dynamicTheme = window.indigoDynamicTheme;
+      if (dynamicTheme && typeof dynamicTheme.saveVariant === 'function') {
+        return dynamicTheme.saveVariant(variant);
+      }
+      {% endif %}
+      return Promise.resolve();
+    }
+
     function toggleTheme(){
       const themeValue = $.cookie(themeCookie) === 'dark' ? 'light' : 'dark';
       $.cookie(themeCookie, themeValue, { domain: window.location.hostname, expires: 90, path: '/' });
-        
+      window.localStorage.setItem(themeCookie, themeValue);
       applyThemeOnPage();
+      saveThemeVariant(themeValue);
     }
 
     // Listener for updating the theme inside an iframe
