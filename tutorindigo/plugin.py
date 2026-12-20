@@ -256,6 +256,9 @@ INDIGO_DESKTOP_SECONDARY_MENU_SLOT = (
     {
         op: PLUGIN_OPERATIONS.Insert,
         widget: {
+            // OST2: priority below the slot's default content (50) puts the
+            // toggle before "Help", where the Teak indigo header had it.
+            priority: 10,
             id: 'theme_switch_button',
             type: DIRECT_PLUGIN,
             RenderWidget: ToggleThemeButton,

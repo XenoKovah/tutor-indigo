@@ -41,6 +41,20 @@
   // (env.config.compat.jsx also includes this patch) has no process, so it gets no rules.
   try { app = process.env.APP_ID; } catch (e) { app = ''; }
   var D = '[data-paragon-theme-variant="dark"] ';
+  // The header theme toggle as the Teak indigo header drew it (measured on p). indigo 3.x's
+  // brand colors the track with the primary color, which is near-white in dark mode, so the
+  // switch reads as a grey blob there.
+  var T = '.theme-toggle-button .toggle-switch .switch ';
+  var toggleRules = [
+    '.theme-toggle-button .dark-theme-icon > span, .theme-toggle-button .light-theme-icon > span { color: #15376D !important; }',
+    T + '.slider { background-color: #1D386A !important; }',
+    T + '.slider::before, ' + T + 'input:checked ~ .slider::before { background-color: #FFFFFF !important; }',
+    T + 'input:focus ~ .slider { outline-color: #15376D !important; }',
+    D + '.theme-toggle-button .dark-theme-icon > span, ' + D + '.theme-toggle-button .light-theme-icon > span { color: #DDDFE2 !important; }',
+    D + T + '.slider { background-color: #717D8A !important; box-shadow: 0 0 1px #CCCCCC !important; }',
+    D + T + '.slider::before, ' + D + T + 'input:checked ~ .slider::before { background-color: #DDDFE2 !important; }',
+    D + T + 'input:focus ~ .slider { outline-color: #CCCCCC !important; }',
+  ];
   var rules = {
     authn: [
       '.banner__image .display-2, .banner__heading { overflow-wrap: break-word; word-break: break-word; }',
@@ -73,8 +87,9 @@
       '.course-list-column { flex: 0 0 100% !important; max-width: 100% !important; }',
       '.course-filter-controls-container { display: none !important; }',
     ],
-  }[app];
-  if (!rules) { return; }
+  }[app] || [];
+  if (app) { rules = toggleRules.concat(rules); }
+  if (!rules.length) { return; }
   var style = document.createElement('style');
   style.id = 'ost2-mfe-css';
   style.textContent = rules.join('\n');
