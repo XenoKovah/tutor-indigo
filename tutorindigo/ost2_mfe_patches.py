@@ -194,18 +194,3 @@ RUN grep -qF '/static/LmsHtmlFragment.css">' src/course-home/outline-tab/LmsHtml
     )
 )
 
-
-# OST2: the learner-dashboard header says "My Enrolled Courses" / "Discover New Courses",
-# matching the legacy LMS header. On Teak this lived in the learner-dashboard fork
-# (ost2_learner_dashboard_mfe_fork), which is not built on Verawood.
-hooks.Filters.ENV_PATCHES.add_item(
-    (
-        "mfe-dockerfile-pre-npm-build-learner-dashboard",
-        """
-RUN F=src/containers/LearnerDashboardHeader/messages.js; \\
- grep -qF "defaultMessage: 'Courses'," "$F" \\
- && grep -qF "defaultMessage: 'Discover New'," "$F" \\
- && sed -i "s/defaultMessage: 'Courses',/defaultMessage: 'My Enrolled Courses',/; s/defaultMessage: 'Discover New',/defaultMessage: 'Discover New Courses',/" "$F"
-""",
-    )
-)
