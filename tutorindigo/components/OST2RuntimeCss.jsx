@@ -55,6 +55,29 @@
     D + T + '.slider::before, ' + D + T + 'input:checked ~ .slider::before { background-color: #DDDFE2 !important; }',
     D + T + 'input:focus ~ .slider { outline-color: #CCCCCC !important; }',
   ];
+  // The header and body text as the Teak indigo brand (@edly-io/indigo-brand-openedx 2.x,
+  // paragon/_header.scss) drew them on p; brand 3.x dropped its per-MFE SCSS. Values measured on p.
+  var L = 'html:not([data-paragon-theme-variant="dark"]) ';
+  var H = '#root header.site-header-desktop ';
+  var LH = '#root header.learning-header ';
+  var lockupText = LH + '.course-title-lockup > div:first-child ';
+  var parityRules = [
+    'html:not([data-paragon-theme-variant="dark"]) { --pgn-color-body-base: #4B5563; }',
+    H + '.logo img.logo-image, ' + LH + '.logo img.logo-image { height: 21px !important; width: auto !important; }',
+    H + '.secondary-menu-container > a.nav-link { font-size: 18px !important; line-height: 28px !important; color: #4B5563 !important; }',
+    D + H + '.secondary-menu-container > a.nav-link { color: #AEC7F6 !important; }',
+    L + H + '.main-nav a.nav-link { color: #374151 !important; }',
+    // Course title above the org/number line, as the Teak indigo header fork laid it out.
+    LH + '> .container-xl { padding-top: 0 !important; padding-bottom: 0 !important; }',
+    lockupText + '{ display: flex !important; flex-direction: column-reverse; padding-top: 13px; line-height: 18px; }',
+    lockupText + '.course-title { font-size: 14px !important; line-height: 14px !important; }',
+    lockupText + '> span.small { font-size: 12px !important; line-height: 12px !important; color: #515661 !important; }',
+    L + lockupText + '.course-title { color: #111827 !important; }',
+    D + lockupText + '> span.small { color: #DDDFE2 !important; }',
+    // header 8.x's own SCSS paints .learning-header white; only the discussions bundle includes it.
+    D + 'header.learning-header { background-color: transparent !important; }',
+  ];
+  var J = '.page__account-settings .row .col-md-3 .jump-nav ul li';
   var rules = {
     authn: [
       '.banner__image .display-2, .banner__heading { overflow-wrap: break-word; word-break: break-word; }',
@@ -81,14 +104,39 @@
       D + '.courseware-search .pgn__searchfield__button.btn-primary { color: var(--pgn-color-text-base) !important; }',
       '.course-outline-tab .col-auto.p-0 > .pgn__icon.text-gray-400, .course-outline-tab .col-auto.p-0 > .pgn__icon.text-success { display: none !important; }',
       '.outline-sidebar .course-sidebar-section > button > .col-auto.p-0, .outline-sidebar .collapsible-trigger > .col-auto.p-0 { display: none !important; }',
+      D + '.btn-inverse-outline-primary { color: #FFFFFF !important; border-color: #FFFFFF !important; }',
+      L + '.nav-underline-tabs .nav-link:not(.active) { color: #4B5563 !important; }',
     ],
     'learner-dashboard': [
       '.sidebar-column { display: none !important; }',
       '.course-list-column { flex: 0 0 100% !important; max-width: 100% !important; }',
       '.course-filter-controls-container { display: none !important; }',
+      L + '.course-card-title { color: #000000 !important; }',
+      D + '.course-card-title { color: #F8F8F8 !important; }',
+      D + '.pgn__card-footer .btn-primary, ' + D + '.pagination .btn-primary { color: #4B5563 !important; }',
+    ],
+    // The account side nav and column widths from the Teak brand's paragon/_account.scss, whose
+    // selectors named Teak's col-md-2 / col-md-10 (Verawood: col-md-3 / col-md-9).
+    account: [
+      '.page__account-settings { max-width: 1600px !important; margin: 0 auto; padding: 35px 15px 20px !important; }',
+      J + ' { margin: 0 0 2px; }',
+      J + ' a { display: block; font-size: 14px; font-weight: 500; line-height: 20px; color: #15376D; text-decoration: none; padding: 8px 12px; border-radius: 6px; }',
+      J + '.font-weight-bold a, ' + J + ' a:hover { background: #F2F7F8; color: #15376D; text-decoration: none; }',
+      D + J + ' a { color: #AEC7F6; }',
+      D + J + '.font-weight-bold a, ' + D + J + ' a:hover { background: #292A2C; color: #AEC7F6; }',
+      '@media (min-width: 768px) { .page__account-settings .row .col-md-3 { flex: 0 0 240px; max-width: 240px; padding: 0 0 30px; } .page__account-settings .row .col-md-9 { flex: 0 0 500px; max-width: 500px; padding: 0 0 0 50px; } }',
+      '@media (min-width: 992px) { .page__account-settings .row .col-md-9 { flex: 0 0 750px; max-width: 750px; } }',
+      D + '.page__account-settings .btn-link { color: #AEC7F6 !important; }',
+    ],
+    authoring: [
+      'header.pgn__action-row img.logo { height: 28px !important; width: auto !important; }',
+      '.studio-home-tabs a.nav-link { font-size: 18px !important; line-height: 28px !important; }',
+      L + '.studio-home-tabs a.nav-link:not(.active) { color: #454545 !important; }',
+      D + '.studio-home-tabs a.nav-link:not(.active) { color: #AEC7F6 !important; }',
+      '.card-item-title { font-weight: 400 !important; }',
     ],
   }[app] || [];
-  if (app) { rules = toggleRules.concat(rules); }
+  if (app) { rules = toggleRules.concat(parityRules, rules); }
   if (!rules.length) { return; }
   var style = document.createElement('style');
   style.id = 'ost2-mfe-css';

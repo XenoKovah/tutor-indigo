@@ -295,21 +295,13 @@ for mfe in indigo_styled_mfes:
     if mfe != "learning":
         PLUGIN_SLOTS.add_item((mfe, *INDIGO_DESKTOP_SECONDARY_MENU_SLOT))
 
-PLUGIN_SLOTS.add_items(
-    [
+# OST2: the learning header (also rendered by the discussions MFE) gets the theme
+# toggle before upstream's "Help" link, as the Teak indigo header fork drew it on p.
+# Upstream indigo hides that Help link; OST2 keeps it.
+for _ost2_learning_header_mfe in ("learning", "discussions"):
+    PLUGIN_SLOTS.add_item(
         (
-            # Hide the default Help Link added in plugin slot
-            "learning",
-            "learning_help_slot",
-            """
-        {
-            op: PLUGIN_OPERATIONS.Hide,
-            widgetId: 'default_contents',
-        }
-        """,
-        ),
-        (
-            "learning",
+            _ost2_learning_header_mfe,
             "learning_help_slot",
             """
         {
@@ -317,36 +309,13 @@ PLUGIN_SLOTS.add_items(
             widget: {
                 id: 'theme_switch_button',
                 type: DIRECT_PLUGIN,
+                priority: 10,
                 RenderWidget: ToggleThemeButton,
             },
         },
         """,
-        ),
-    ]
-)
-
-# OST2: the discussions MFE renders the learning header too, so give it the same
-# theme toggle (and no Help link) as the learning MFE.
-PLUGIN_SLOTS.add_item(
-    (
-        "discussions",
-        "learning_help_slot",
-        """
-        {
-            op: PLUGIN_OPERATIONS.Hide,
-            widgetId: 'default_contents',
-        },
-        {
-            op: PLUGIN_OPERATIONS.Insert,
-            widget: {
-                id: 'theme_switch_button',
-                type: DIRECT_PLUGIN,
-                RenderWidget: ToggleThemeButton,
-            },
-        },
-        """,
+        )
     )
-)
 
 # OST2: "My Enrolled Courses" / "Discover New Courses" after the course title in
 # the learning and discussions headers (Teak's indigo header fork had them).
