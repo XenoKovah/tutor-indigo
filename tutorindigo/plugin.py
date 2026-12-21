@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import itertools
 import json
 import os
@@ -37,8 +38,6 @@ BRAND_CSS_SHA256 = {
     "light.min.css": "82a2e802dede69a30e93ab053dfa6f4bc63f03eef1256faae6667b532e9a8fbd",
     "dark.min.css": "148bfc5381bcc5d6d015c8552ffe9263428872248933076e6806c86d270c1ad1",
 }
-BRAND_SERVE_PATH = f"/indigo-brand/{BRAND_VERSION}"
-
 # OST2: the Inter font, served by our own hosts instead of Google Fonts. The files in
 # templates/inter-v21/ are the variable-weight woff2 files Google Fonts serves for
 # Inter v21 (weights 400-800), one per unicode subset, under the SIL Open Font License
@@ -54,10 +53,24 @@ INTER_SUBSETS = [
     ("latin-ext", "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"),
     ("latin", "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"),
 ]
-INTER_SERVE_PATH = f"/indigo-brand/{INTER_DIR}"
 # The @import in the brand's core.min.css that the mfe image replaces with our copy.
 BRAND_GOOGLE_FONTS_IMPORT = (
     'url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap")'
+)
+
+
+def _content_key(*parts: t.Any) -> str:
+    return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:10]
+
+
+# The mfe Caddyfile serves /indigo-brand/* with a one-year "immutable" cache header, so
+# browsers never re-fetch a URL they have. Each served path therefore carries a hash of
+# what decides its files' content, and any change to them gets a new URL. (Replacing the
+# Inter woff2 files themselves also needs a new INTER_DIR.)
+INTER_SERVE_PATH = f"/indigo-brand/{INTER_DIR}-{_content_key(INTER_SUBSETS)}"
+BRAND_SERVE_PATH = "/indigo-brand/{}-{}".format(
+    BRAND_VERSION,
+    _content_key(BRAND_CSS_SHA256, BRAND_GOOGLE_FONTS_IMPORT, INTER_SERVE_PATH),
 )
 
 
