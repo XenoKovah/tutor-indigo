@@ -1,1 +1,2 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+// Inter, served from our own static files instead of Google Fonts (see INTER_DIR in plugin.py)
+{{ indigo_inter_font_faces("#{$static-path}/fonts/inter-v21/") }}

@@ -1,3 +1,6 @@
+// Inter, served from our own static files instead of Google Fonts (see INTER_DIR in plugin.py)
+{{ indigo_inter_font_faces("#{$static-path}/fonts/inter-v21/") }}
+
 ///////// Serif
 @font-face {
   font-family: 'Crimson';
