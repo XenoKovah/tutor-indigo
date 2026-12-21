@@ -104,6 +104,8 @@
       '#root .header-action-bar .btn.btn-brand { border-width: 0; }',
       // Unread post titles are bold, as on Teak (Paragon 23's font-weight-500 now beats font-weight-bolder).
       '.font-weight-500.font-weight-bolder { font-weight: 700 !important; }',
+      // ost2_forum_profile_links' "(profile)" anchor inherits the white author text in dark mode.
+      D + '.author-profile-link { color: #AEC7F6 !important; }',
     ],
     learning: [
       D + '.courseware-search { background: var(--pgn-color-body-bg) !important; border-top-color: #777792 !important; color: var(--pgn-color-text-base); }',
