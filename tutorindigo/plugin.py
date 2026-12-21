@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import os
 import typing as t
 from glob import glob
@@ -50,7 +51,85 @@ hooks.Filters.ENV_TEMPLATE_TARGETS.add_items(
     [
         ("indigo_OST2_teak", "build/openedx/themes"),
         ("indigo_OST2_teak/env.config.jsx", "plugins/mfe/build/mfe"),
+        # OST2: the self-hosted Open edX logo (see LOGO_SERVE_PATH)
+        ("indigo-logos", "plugins/mfe/build/mfe"),
     ],
+)
+
+# OST2: the MFEs load the "Powered by Open edX" footer logo from our MFE host instead of
+# logos.openedx.org. templates/indigo-logos/ holds a copy; the MFE builds rewrite the URL.
+# The mfe Caddyfile serves /indigo-brand/* with a one-year "immutable" cache header, so
+# each served path carries a hash of its content and any change gets a new URL.
+OPENEDX_LOGO_URL = "https://logos.openedx.org/open-edx-logo-tag.png"
+LOGO_SERVE_PATH = "/indigo-brand/logos-{}".format(
+    hashlib.sha256(
+        (
+            importlib_resources.files("tutorindigo")
+            / "templates"
+            / "indigo-logos"
+            / "open-edx-logo-tag.png"
+        ).read_bytes()
+    ).hexdigest()[:10]
+)
+# OST2: MathJax 3 for the discussions MFE, served by our MFE host instead of
+# cdn.jsdelivr.net. The mfe image build fetches the npm package once and checks its
+# sha256. A new version gets a new URL.
+MATHJAX3_VERSION = "3.2.2"
+MATHJAX3_SHA256 = "1b9c0a1c44df864e915690558e72adb9cc5203360daefd385084ced3b6c64c09"
+MATHJAX3_SERVE_PATH = f"/indigo-brand/mathjax-{MATHJAX3_VERSION}"
+MATHJAX3_SCRIPT = f"{MATHJAX3_SERVE_PATH}/tex-mml-chtml.js"
+
+hooks.Filters.ENV_PATCHES.add_items(
+    [
+        (
+            "mfe-dockerfile-production-final",
+            f"COPY indigo-logos/ /openedx/dist{LOGO_SERVE_PATH}/\n"
+            f"ADD --checksum=sha256:{MATHJAX3_SHA256} "
+            f"https://registry.npmjs.org/mathjax/-/mathjax-{MATHJAX3_VERSION}.tgz /tmp/mathjax.tgz\n"
+            "RUN mkdir /tmp/mathjax && tar -xzf /tmp/mathjax.tgz -C /tmp/mathjax \\\n"
+            f"    && mkdir -p /openedx/dist/indigo-brand \\\n"
+            f"    && mv /tmp/mathjax/package/es5 /openedx/dist{MATHJAX3_SERVE_PATH} \\\n"
+            f"    && mv /tmp/mathjax/package/LICENSE /openedx/dist{MATHJAX3_SERVE_PATH}/ \\\n"
+            "    && rm -rf /tmp/mathjax /tmp/mathjax.tgz \\\n"
+            f"    && test -f /openedx/dist{MATHJAX3_SCRIPT}\n",
+        ),
+        (
+            "mfe-caddyfile",
+            """@indigo_brand path /indigo-brand/*
+handle @indigo_brand {
+    root * /openedx/dist
+    header Cache-Control "public, max-age=31536000, immutable"
+    file_server
+}
+""",
+        ),
+        # OST2: point the MFEs at the copies above, before webpack builds them so the
+        # bundle hashes change too. The checks fail the build if an upstream change
+        # moves a URL out of reach of the sed.
+        (
+            "mfe-dockerfile-pre-npm-build",
+            f"RUN grep -rlF '{OPENEDX_LOGO_URL}' src node_modules/@edx node_modules/@openedx 2>/dev/null \\\n"
+            f"    | xargs -r sed -i 's#{OPENEDX_LOGO_URL}#{LOGO_SERVE_PATH}/open-edx-logo-tag.png#g'\n",
+        ),
+        (
+            "mfe-dockerfile-post-npm-build",
+            "RUN ! grep -rqF logos.openedx.org dist\n",
+        ),
+        (
+            "mfe-dockerfile-pre-npm-build-discussions",
+            "RUN sed -i 's#https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+            f"#{MATHJAX3_SCRIPT}#' public/index.html \\\n"
+            "    && ! grep -q cdn.jsdelivr.net public/index.html\n",
+        ),
+        # The Studio HTML editor's TinyMCE frame @imported Open Sans from Google Fonts.
+        (
+            "mfe-dockerfile-pre-npm-build-authoring",
+            """RUN sed -i 's#@import url("https://fonts.googleapis.com/css2?family=Open+Sans[^"]*");##' \\
+    src/editors/data/constants/tinyMCEStyles.js \\
+    && ! grep -q fonts.googleapis.com src/editors/data/constants/tinyMCEStyles.js
+""",
+        ),
+    ]
 )
 
 # Force the rendering of scss files, even though they are included in a "partials" directory
