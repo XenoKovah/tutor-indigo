@@ -62,7 +62,9 @@
   var LH = '#root header.learning-header ';
   var lockupText = LH + '.course-title-lockup > div:first-child ';
   var parityRules = [
-    'html:not([data-paragon-theme-variant="dark"]) { --pgn-color-body-base: #4B5563; }',
+    // The Teak brand's light body text and gray-700 were #4B5563 in the learner MFEs (Help link,
+    // course tabs, discussion nav); brand 3.x uses #454545, which is what Studio showed on Teak.
+    app === 'authoring' ? '' : L + '{ --pgn-color-body-base: #4B5563; --pgn-color-gray-700: #4B5563; }',
     H + '.logo img.logo-image, ' + LH + '.logo img.logo-image { height: 21px !important; width: auto !important; }',
     H + '.secondary-menu-container > a.nav-link { font-size: 18px !important; line-height: 28px !important; color: #4B5563 !important; }',
     D + H + '.secondary-menu-container > a.nav-link { color: #AEC7F6 !important; }',
@@ -76,7 +78,11 @@
     D + lockupText + '> span.small { color: #DDDFE2 !important; }',
     // header 8.x's own SCSS paints .learning-header white; only the discussions bundle includes it.
     D + 'header.learning-header { background-color: transparent !important; }',
+    // The Teak dark theme set primary-500 to the dark primary; brand 3.x's dark token is a gray.
+    D + '.text-primary-500 { color: #AEC7F6 !important; }',
   ];
+  // Prefixed with "html body" to outrank brand 3.x's dark rule that zeroes these corners.
+  var NB = 'html body #root .header-action-bar .navbar .nav-button-group .nav-item';
   var J = '.page__account-settings .row .col-md-3 .jump-nav ul li';
   var rules = {
     authn: [
@@ -91,6 +97,13 @@
       D + '.breadcrumb-menu { background-color: var(--pgn-color-primary-light) !important; }',
       D + '.breadcrumb-menu .btn-outline-primary { color: var(--pgn-color-text-primary) !important; }',
       D + '#main .card { background-color: var(--pgn-color-primary-light) !important; }',
+      // Teak brand _discussion.scss: My posts / All posts / Topics / Learners as one bordered group.
+      NB + ' .nav-link { border: 1px solid #E5E7EB !important; margin-right: -1px; border-radius: 0 !important; }',
+      NB + ':first-of-type .nav-link { border-top-left-radius: 6px !important; border-bottom-left-radius: 6px !important; }',
+      NB + ':last-of-type .nav-link { border-top-right-radius: 6px !important; border-bottom-right-radius: 6px !important; }',
+      '#root .header-action-bar .btn.btn-brand { border-width: 0; }',
+      // Unread post titles are bold, as on Teak (Paragon 23's font-weight-500 now beats font-weight-bolder).
+      '.font-weight-500.font-weight-bolder { font-weight: 700 !important; }',
     ],
     learning: [
       D + '.courseware-search { background: var(--pgn-color-body-bg) !important; border-top-color: #777792 !important; color: var(--pgn-color-text-base); }',
@@ -105,7 +118,6 @@
       '.course-outline-tab .col-auto.p-0 > .pgn__icon.text-gray-400, .course-outline-tab .col-auto.p-0 > .pgn__icon.text-success { display: none !important; }',
       '.outline-sidebar .course-sidebar-section > button > .col-auto.p-0, .outline-sidebar .collapsible-trigger > .col-auto.p-0 { display: none !important; }',
       D + '.btn-inverse-outline-primary { color: #FFFFFF !important; border-color: #FFFFFF !important; }',
-      L + '.nav-underline-tabs .nav-link:not(.active) { color: #4B5563 !important; }',
     ],
     'learner-dashboard': [
       '.sidebar-column { display: none !important; }',
@@ -126,7 +138,7 @@
       D + J + '.font-weight-bold a, ' + D + J + ' a:hover { background: #292A2C; color: #AEC7F6; }',
       '@media (min-width: 768px) { .page__account-settings .row .col-md-3 { flex: 0 0 240px; max-width: 240px; padding: 0 0 30px; } .page__account-settings .row .col-md-9 { flex: 0 0 500px; max-width: 500px; padding: 0 0 0 50px; } }',
       '@media (min-width: 992px) { .page__account-settings .row .col-md-9 { flex: 0 0 750px; max-width: 750px; } }',
-      D + '.page__account-settings .btn-link { color: #AEC7F6 !important; }',
+      D + '.page__account-settings .btn-link:not(.ml-3) { color: #AEC7F6 !important; }',
     ],
     authoring: [
       'header.pgn__action-row img.logo { height: 28px !important; width: auto !important; }',
@@ -134,6 +146,12 @@
       L + '.studio-home-tabs a.nav-link:not(.active) { color: #454545 !important; }',
       D + '.studio-home-tabs a.nav-link:not(.active) { color: #AEC7F6 !important; }',
       '.card-item-title { font-weight: 400 !important; }',
+      'header.pgn__action-row img.logo { padding-top: 16px !important; padding-bottom: 16px !important; }',
+      L + 'header.pgn__action-row .btn-icon-primary, ' + L + 'header.pgn__action-row .dropdown-toggle.btn-outline-primary { color: #0A3055 !important; }',
+      L + '.sub-header-actions .btn-outline-primary { color: #0A3055 !important; border-color: #0A3055 !important; }',
+      L + '.studio-home-tabs a.nav-link.active { color: #0A3055 !important; }',
+      '.card-item.pgn__card { border-radius: 6px !important; }',
+      D + '.card-item.pgn__card { border-color: #777792 !important; box-shadow: 0 1px 2px rgba(0,0,0,.15), 0 1px 4px rgba(0,0,0,.15) !important; }',
     ],
   }[app] || [];
   if (app) { rules = toggleRules.concat(parityRules, rules); }
